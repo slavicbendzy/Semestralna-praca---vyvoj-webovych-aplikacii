@@ -123,3 +123,14 @@ docker compose -f docker\docker-compose.yml up --build
 ```
 
 Pri prvom spustení Docker stiahne základný oficiálny PHP/Apache image a obrazy MariaDB a Adminer, ak ich ešte nemáte lokálne. Image webového servera Vaííčka z GHCR sa už nepoužíva. Aplikácia je dostupná na [http://localhost/](http://localhost/).
+
+Databázové SQL skripty v `docker/sql` sa pri prvom vytvorení databázy vykonávajú v číselnom poradí. Skript `007_authentication_test_accounts.sql` pridáva hashované heslá a testovacie účty; samostatný aktuálny snapshot schémy a účtov je v `008_current_database_dump.sql`:
+
+| Rola | Používateľské meno | Heslo |
+|---|---|---|
+| Administrátor | `admin` | `VillaAdmin2026!` |
+| Zákazník | `zakaznik` | `VillaGuest2026!` |
+
+Administrátorské stránky a operácie rezervácií sú dostupné len administrátorovi; zákaznícky účet sa môže prihlásiť a verejné stránky zostávajú prístupné bez prihlásenia. Nový zákaznícky účet možno vytvoriť cez odkaz **Registrácia**. Heslá sa ukladajú pomocou `password_hash()` a autentifikácia používa databázu a session mechanizmus frameworku Vaííčko.
+
+Na administračnom prehľade rezervácií možno rezervácie priebežne vyhľadávať podľa obsahu tabuľky a zoradiť ich podľa mena, e-mailu, termínu, počtu hostí alebo balíka.

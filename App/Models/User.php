@@ -14,4 +14,6 @@ class User extends Model
     public string $email = '';
     public string $phone = '';
     public string $role = 'customer';
+    public string $password_hash = '';
+    public string $password = '';
 }

@@ -12,27 +12,26 @@ $view->setLayout('auth');
         <div class="col-sm-9 col-md-7 col-lg-5 mx-auto">
             <div class="card card-signin my-5">
                 <div class="card-body">
-                    <h5 class="card-title text-center">Username</h5>
+                    <h1 class="card-title text-center">Prihlásenie</h1>
                     <div class="text-center text-danger mb-3">
-                        <?= @$message ?>
+                        <?= $message === null ? '' : htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
                     </div>
-                    <form class="form-signin" method="post" action="<?= $link->url("login") ?>">
+                    <form class="form-signin" method="post" action="<?= $link->url('auth.login') ?>">
                         <div class="form-label-group mb-3">
-                            <label for="username" class="form-label">Username</label>
-                            <input name="username" type="text" id="username" class="form-control" placeholder="Username"
-                                   required autofocus>
+                            <label for="username" class="form-label">Používateľské meno</label>
+                            <input name="username" type="text" id="username" class="form-control" autocomplete="username" required autofocus>
                         </div>
 
                         <div class="form-label-group mb-3">
-                            <label for="password" class="form-label">Password</label>
+                            <label for="password" class="form-label">Heslo</label>
                             <input name="password" type="password" id="password" class="form-control"
-                                   placeholder="Password" required>
+                                   autocomplete="current-password" required>
                         </div>
                         <div class="text-center">
-                            <button class="btn btn-primary" type="submit" name="submit">Log in
-                            </button>
+                            <button class="btn btn-primary" type="submit">Prihlásiť sa</button>
                         </div>
                     </form>
+                    <p class="text-center mt-3">Ešte nemáte účet? <a href="<?= $link->url('auth.register') ?>">Zaregistrujte sa</a>.</p>
                 </div>
             </div>
         </div>

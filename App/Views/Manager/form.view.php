@@ -21,7 +21,7 @@ $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTE
         <?php foreach ($fields as $field): ?>
             <?php
             $name = $field['name'];
-            $value = (string)$record->{$name};
+            $value = $name === 'password' ? '' : (string)$record->{$name};
             if ($field['type'] === 'datetime-local' && $value !== '') {
                 $value = date('Y-m-d\TH:i', strtotime($value));
             }
@@ -50,6 +50,7 @@ $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTE
                        <?= isset($field['step']) ? 'step="' . $escape($field['step']) . '"' : '' ?>
                        <?= isset($field['min']) ? 'min="' . $escape($field['min']) . '"' : '' ?>
                        <?= isset($field['max']) ? 'max="' . $escape($field['max']) . '"' : '' ?>
+                       <?= isset($field['minlength']) ? 'minlength="' . $escape($field['minlength']) . '"' : '' ?>
                        <?= $field['required'] ? 'required' : '' ?>>
             <?php endif; ?>
         <?php endforeach; ?>

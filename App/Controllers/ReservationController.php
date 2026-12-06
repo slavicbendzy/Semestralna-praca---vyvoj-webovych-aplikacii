@@ -11,6 +11,11 @@ use Framework\Http\Responses\Response;
 
 class ReservationController extends BaseController
 {
+    public function authorize(Request $request, string $action): bool
+    {
+        return $this->user->isLoggedIn() && $this->user->getRole() === 'admin';
+    }
+
     public function index(Request $request): Response
     {
         $reservations = Reservation::getAll(null, [], 'event_date ASC, id DESC');

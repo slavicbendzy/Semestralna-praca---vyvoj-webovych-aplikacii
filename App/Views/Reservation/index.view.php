@@ -18,22 +18,28 @@ $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTE
     <?php if ($reservations === []): ?>
         <p class="reservation-empty">Zatiaľ nie sú evidované žiadne rezervácie.</p>
     <?php else: ?>
+        <div class="reservation-tools">
+            <label for="reservation-search">Hľadať rezerváciu</label>
+            <input id="reservation-search" type="search" placeholder="Meno, e-mail, termín alebo balík">
+            <p id="reservation-count" aria-live="polite"></p>
+            <p id="reservation-no-results" hidden>Nenašli sa rezervácie zodpovedajúce vyhľadávaniu.</p>
+        </div>
         <div class="reservation-table-wrap">
-            <table class="reservation-table">
+            <table class="reservation-table" data-reservation-table>
                 <thead>
                 <tr>
-                    <th>Meno</th>
-                    <th>E-mail</th>
-                    <th>Termín</th>
-                    <th>Hostia</th>
-                    <th>Balík</th>
+                    <th><button type="button" data-sort="0" data-sort-type="text">Meno</button></th>
+                    <th><button type="button" data-sort="1" data-sort-type="text">E-mail</button></th>
+                    <th><button type="button" data-sort="2" data-sort-type="date">Termín</button></th>
+                    <th><button type="button" data-sort="3" data-sort-type="number">Hostia</button></th>
+                    <th><button type="button" data-sort="4" data-sort-type="text">Balík</button></th>
                     <th>Doplnkové služby</th>
                     <th>Akcie</th>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($reservations as $reservation): ?>
-                    <tr>
+                    <tr data-reservation-row>
                         <td><?= $escape($reservation->customer_name) ?></td>
                         <td><?= $escape($reservation->email) ?></td>
                         <td><?= $escape($reservation->event_date) ?></td>

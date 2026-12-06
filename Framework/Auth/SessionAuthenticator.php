@@ -45,7 +45,8 @@ abstract class SessionAuthenticator implements IAuthenticator
     {
         $identity = $this->authenticate($username, $password);
         if ($identity instanceof IIdentity) {
-            // Store the entire User object in the session
+            session_regenerate_id(true);
+            // Store the authenticated identity in the session.
             $this->session->set(Configuration::IDENTITY_SESSION_KEY, $identity);
             return true;
         }

@@ -33,6 +33,7 @@ class ManagerController extends BaseController
                     'customer' => 'Zákazník',
                     'admin' => 'Administrátor',
                 ]],
+                ['name' => 'password', 'label' => 'Heslo', 'type' => 'password', 'required' => false, 'minlength' => '12'],
             ],
         ],
         'packages' => [
@@ -109,6 +110,11 @@ class ManagerController extends BaseController
         ],
     ];
 
+    public function authorize(Request $request, string $action): bool
+    {
+        return $this->user->isLoggedIn() && $this->user->getRole() === 'admin';
+    }
+
     public function index(Request $request): Response
     {
         $entity = $request->get('entity');
@@ -121,10 +127,15 @@ class ManagerController extends BaseController
         $modelClass = $definition['model'];
 
         $records = $modelClass::getAll(null, [], 'id DESC');
+        $fields = $this->fields($entity, $definition);
+        if ($entity === 'users') {
+            $fields = array_values(array_filter($fields, static fn(array $field): bool => $field['name'] !== 'password'));
+        }
+
         return $this->html([
             'entity' => $entity,
             'definition' => $definition,
-            'fields' => $this->fields($entity, $definition),
+            'fields' => $fields,
             'records' => $records,
         ]);
     }
@@ -179,11 +190,21 @@ class ManagerController extends BaseController
     private function form(string $entity, array $definition, Model $record): Response
     {
         $isEdit = $record->id !== null;
+        $fields = $this->fields($entity, $definition);
+        if ($entity === 'users') {
+            foreach ($fields as &$field) {
+                if ($field['name'] === 'password') {
+                    $field['label'] = $isEdit ? 'Nové heslo (voliteľné)' : 'Heslo';
+                    $field['required'] = !$isEdit;
+                }
+            }
+            unset($field);
+        }
 
         return $this->html([
             'entity' => $entity,
             'definition' => $definition,
-            'fields' => $this->fields($entity, $definition),
+            'fields' => $fields,
             'record' => $record,
             'formAction' => $this->url(
                 $isEdit ? 'manager.edit' : 'manager.create',
@@ -239,6 +260,19 @@ class ManagerController extends BaseController
             }
 
             $value = trim((string)$value);
+            if ($field['name'] === 'password' && $record instanceof User) {
+                if ($value === '') {
+                    if ($record->id === null) {
+                        throw new HttpException(400);
+                    }
+                    continue;
+                }
+                if (strlen($value) < 12) {
+                    throw new HttpException(400);
+                }
+                $record->password_hash = password_hash($value, PASSWORD_DEFAULT);
+                continue;
+            }
             if ($field['type'] === 'datetime-local' && $value !== '') {
                 $value = str_replace('T', ' ', $value);
                 if (strlen($value) === 16) {

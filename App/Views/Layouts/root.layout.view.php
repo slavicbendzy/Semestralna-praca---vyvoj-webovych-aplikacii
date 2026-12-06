@@ -2,6 +2,9 @@
 
 /** @var string $contentHTML */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
+$escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+$isAdmin = $user->isLoggedIn() && $user->getRole() === 'admin';
 ?>
 <!doctype html>
 <html lang="sk">
@@ -26,14 +29,23 @@
         <a href="<?= $link->url('home.about') ?>">O nás</a>
         <a href="<?= $link->url('home.index') ?>#galeria">Galéria</a>
         <a href="<?= $link->url('home.index') ?>#baliky">Balíky</a>
-        <a href="<?= $link->url('manager.index', ['entity' => 'services']) ?>">Doplnkové služby</a>
         <a href="<?= $link->url('home.index') ?>#pribehy">Recenzie</a>
-        <a href="<?= $link->url('reservation.index') ?>">Rezervácie</a>
-        <a href="<?= $link->url('manager.index') ?>">Správa</a>
+        <?php if ($isAdmin): ?>
+            <a href="<?= $link->url('reservation.index') ?>">Rezervácie</a>
+            <a href="<?= $link->url('manager.index') ?>">Správa</a>
+        <?php endif; ?>
         <a href="<?= $link->url('home.index') ?>#kontakt">Kontakt</a>
     </nav>
     <div class="header-actions">
-        <a class="login-link" href="<?= $link->url('auth.login') ?>">Prihlásenie</a>
+        <?php if ($user->isLoggedIn()): ?>
+            <span class="login-link">Prihlásený: <?= $escape($user->getName() ?? '') ?></span>
+            <form method="post" action="<?= $link->url('auth.logout') ?>">
+                <button class="login-link" type="submit">Odhlásiť</button>
+            </form>
+        <?php else: ?>
+            <a class="login-link" href="<?= $link->url('auth.login') ?>">Prihlásenie</a>
+            <a class="login-link" href="<?= $link->url('auth.register') ?>">Registrácia</a>
+        <?php endif; ?>
         <a class="button button-small" href="<?= $link->url('home.index') ?>#kontakt">Predbežná rezervácia</a>
     </div>
  </header>
@@ -72,5 +84,6 @@
         <span>Ochrana súkromia &nbsp; Podmienky rezervácie &nbsp; Cookies</span>
     </div>
 </footer>
+<script src="<?= $link->asset('js/script.js') ?>" defer></script>
 </body>
 </html>
